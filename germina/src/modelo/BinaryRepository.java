@@ -54,6 +54,8 @@ public class BinaryRepository implements IRepository {
     public void guardar() throws RepositoryException {
         Path temporal = null;
         try {
+            // Escribimos primero en un fichero temporal. El binario anterior se sustituye
+            // solo cuando se ha terminado de serializar la colección.
             temporal = Files.createTempFile(fichero.toAbsolutePath().getParent(), "germina-", ".tmp");
             try (ObjectOutputStream salida = new ObjectOutputStream(Files.newOutputStream(temporal))) {
                 salida.writeObject(cultivos);

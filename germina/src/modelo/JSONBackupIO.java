@@ -61,6 +61,7 @@ public class JSONBackupIO implements IBackupIO {
         return "JSON";
     }
 
+    // Guardamos LocalDate como texto ISO (AAAA-MM-DD) y lo reconstruimos al importar.
     private static class LocalDateAdapter extends TypeAdapter<LocalDate> {
         @Override
         public void write(JsonWriter salida, LocalDate fecha) throws IOException {

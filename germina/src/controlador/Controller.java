@@ -33,6 +33,8 @@ public class Controller {
         } catch (RepositoryException e) {
             vista.mostrarError(e.getMessage());
             vista.finalizar();
+            // Si falla la carga, salimos antes de abrir el menú y del guardado final.
+            // Así evitamos sobrescribir el fichero que no se pudo leer.
             return;
         }
         try {

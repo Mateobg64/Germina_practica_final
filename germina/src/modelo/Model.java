@@ -71,6 +71,7 @@ public class Model {
             throws RepositoryException, HuertoException {
         validarCultivo(propuesta);
         List<Cultivo> conflictos = new ArrayList<>();
+        
         if (propuesta.getFamilia() == Familia.OTRAS) {
             return conflictos;
         }
@@ -84,6 +85,8 @@ public class Model {
                 primera = propuesta.getFechaSiembra();
                 segunda = existente.getFechaSiembra();
             }
+            // Ordenamos las dos fechas para aplicar el mismo plazo de tres años
+            // aunque la siembra propuesta sea anterior a la ya registrada.
             if (primera.getYear() > LocalDate.MAX.getYear() - 3 || segunda.isBefore(primera.plusYears(3))) {
                 conflictos.add(existente);
             }
@@ -116,6 +119,8 @@ public class Model {
         cultivo.setFechaSiembra(propuesta.getFechaSiembra());
         cultivo.setDiasHastaCosecha(propuesta.getDiasHastaCosecha());
         cultivo.setRiegoCadaDias(propuesta.getRiegoCadaDias());
+        // Al cambiar la planificación, sustituimos las tareas automáticas pendientes.
+        // Las tareas manuales y las ya completadas se conservan.
         if (regenerar) {
             for (Tarea tarea : cultivo.getTareas()) {
                 if (tarea.isGenerada() && !tarea.isCompletada()) {
@@ -166,6 +171,8 @@ public class Model {
         generar(cultivo, conservadas, TipoTarea.SIEMBRA, siembra, "Siembra");
         int dias = cultivo.getDiasHastaCosecha();
         int intervalo = cultivo.getRiegoCadaDias();
+        // El primer riego se programa tras un intervalo completo desde la siembra.
+        // El último debe quedar antes del día de la cosecha.
         for (int dia = intervalo; dia < dias; dia += intervalo) {
             generar(cultivo, conservadas, TipoTarea.RIEGO, siembra.plusDays(dia), "Riego");
         }
@@ -174,6 +181,8 @@ public class Model {
     }
 
     private void generar(Cultivo cultivo, List<Tarea> conservadas, TipoTarea tipo, LocalDate fecha, String descripcion) {
+        // Una tarea completada del mismo tipo evita que se vuelva a generar.
+        // Para los riegos también debe coincidir la fecha, porque se repiten.
         for (Tarea tarea : conservadas) {
             if (tarea.isCompletada() && tarea.getTipo() == tipo
                     && (tipo != TipoTarea.RIEGO || tarea.getFecha().equals(fecha))) {
@@ -291,6 +300,8 @@ public class Model {
             if (cultivo.getId() == null) {
                 throw new HuertoException("Hay un cultivo sin identificador en el JSON.");
             }
+            // El conjunto detecta UUID repetidos tanto en el repositorio como en el propio JSON.
+            // Solo se preparan para importar los cultivos con identificadores nuevos.
             if (ids.add(cultivo.getId())) {
                 validarTareasImportadas(cultivo);
                 cultivo.setEspecie(cultivo.getEspecie().strip());
@@ -299,6 +310,8 @@ public class Model {
                 nuevos.add(cultivo);
             }
         }
+        // Incorporamos los cultivos después de validar todo el lote.
+        // Así, un error de validación no deja una importación a medias.
         for (Cultivo cultivo : nuevos) {
             repositorio.agregarCultivo(cultivo);
         }

@@ -93,7 +93,8 @@ public class InteractiveView extends BaseView {
         int riego = entrada.numero("Regar cada cuántos días: ", 1, dias);
         return new Cultivo(especie, familia, bancal, siembra, dias, riego);
     }
-
+    // El modelo detecta los conflictos de rotación y la vista pide confirmación.
+    // Esto permite continuar si el usuario acepta el aviso.
     private boolean confirmarRotacion(Cultivo propuesta, UUID excluir) throws RepositoryException, HuertoException {
         List<Cultivo> conflictos = controlador.getConflictosRotacion(propuesta, excluir);
         if (conflictos.isEmpty()) {

@@ -90,6 +90,8 @@ class CalendarMenu {
 
     private void dibujar() throws RepositoryException {
         YearMonth mes = YearMonth.from(referencia);
+        // La vista mensual consulta todos los días del mes.
+        // La semanal toma el lunes como inicio y el domingo como fin.
         LocalDate desde = mensual ? mes.atDay(1)
                 : referencia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate hasta = mensual ? mes.atEndOfMonth() : desde.plusDays(6);
