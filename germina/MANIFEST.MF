@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: App
+Class-Path: lib/consolecalendar-1.0.jar lib/gson-2.10.1.jar
+
